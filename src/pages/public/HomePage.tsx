@@ -442,13 +442,17 @@ export default function HomePage() {
       {faqs.length > 0 ? (
         <section id="preguntas" className="container py-8 md:py-10">
           <div className="mx-auto max-w-4xl space-y-4">
-            <HairlineHeading title="Preguntas Frecuentes" />
+            <HairlineHeading title={t.sections.faqTitle} />
             <div className="luxury-card px-5 sm:px-7 py-1">
               <Accordion type="single" collapsible>
                 {faqs.map((item) => (
                   <AccordionItem key={item.id} value={item.id}>
-                    <AccordionTrigger>{item.question}</AccordionTrigger>
-                    <AccordionContent>{item.answer}</AccordionContent>
+                    <AccordionTrigger>
+                      {language === 'en' && item.question_en ? item.question_en : item.question}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      {language === 'en' && item.answer_en ? item.answer_en : item.answer}
+                    </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>

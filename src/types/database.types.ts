@@ -91,7 +91,9 @@ type TestimonialRow = {
 type FaqRow = {
   id: string;
   question: string;
+  question_en: string | null;
   answer: string;
+  answer_en: string | null;
   sort_order: number;
   is_active: boolean;
 };

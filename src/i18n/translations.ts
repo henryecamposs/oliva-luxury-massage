@@ -95,6 +95,20 @@ export const translations = {
       subtitle: 'Atención personalizada solo con cita previa.',
       button: 'Agendar mi Cita',
     },
+    aboutModal: {
+      title: 'Manos Expertas Dedicadas a tu Bienestar',
+      body: 'En Oliva Luxury Massage combinamos técnicas terapéuticas avanzadas con un trato cálido y personalizado. Nuestro equipo de terapeutas certificadas se dedica a restaurar tu equilibrio y ofrecerte un espacio de paz absoluta.',
+      extended:
+        'Cada sesión comienza con una breve conversación para adaptar la presión, la temperatura de las piedras y la mezcla aromática a lo que tu cuerpo necesita ese día. Trabajamos únicamente con cita previa para dedicarte un ambiente íntimo, higiénico y sereno de principio a fin.',
+      highlights: [
+        'Terapeutas certificadas con enfoque terapéutico y sensorial',
+        'Ambientes privados, higiénicos y aromatizados con esencias naturales',
+        'Atención puntual solo con cita de 9:00 AM a 8:30 PM',
+        'Pagos sencillos mediante Efectivo o Zelle',
+      ],
+      close: 'Cerrar',
+      book: 'Agendar mi Cita',
+    },
   },
   en: {
     nav: {
@@ -188,6 +202,20 @@ export const translations = {
       title: 'Ready for your moment of calm?',
       subtitle: 'Personalized care by appointment only.',
       button: 'Book My Session',
+    },
+    aboutModal: {
+      title: 'Expert Hands Dedicated to Your Wellness',
+      body: 'At Oliva Luxury Massage we blend advanced therapeutic techniques with warm, personalized care. Our certified therapists are dedicated to restoring your balance and offering you a space of absolute peace.',
+      extended:
+        'Every session begins with a brief consultation to tailor pressure, stone warmth, and aromatic blends to what your body needs that day. We work strictly by appointment to dedicate an intimate, hygienic, and serene sanctuary to you from start to finish.',
+      highlights: [
+        'Certified therapists with a therapeutic and sensory approach',
+        'Private, hygienic rooms infused with natural essential oils',
+        'Punctual appointment-only care from 9:00 AM to 8:30 PM',
+        'Easy payments via Cash or Zelle',
+      ],
+      close: 'Close',
+      book: 'Book My Session',
     },
   },
 } as const;
