@@ -108,12 +108,17 @@ const config: Config = {
           from: { opacity: '0' },
           to: { opacity: '1' },
         },
+        'drawer-up': {
+          from: { opacity: '0', transform: 'translateY(100%)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.22s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'editorial-rise': 'editorial-rise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both',
         'fade-in': 'fade-in 0.3s ease-out both',
+        'drawer-up': 'drawer-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both',
       },
     },
   },

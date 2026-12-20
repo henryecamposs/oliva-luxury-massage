@@ -33,11 +33,15 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-gold-500/55 bg-ivory p-5 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto',
+        'fixed inset-x-0 bottom-0 z-50 grid w-full gap-4 rounded-t-2xl border border-b-0 border-gold-500/55 bg-ivory px-5 pt-3 pb-6 shadow-2xl max-h-[88dvh] overflow-y-auto animate-drawer-up safe-bottom sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-1.5rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border-b sm:p-6 sm:max-h-[92dvh] sm:animate-fade-in',
         className
       )}
       {...props}
     >
+      <div
+        aria-hidden="true"
+        className="mx-auto mb-1 h-1.5 w-12 rounded-full bg-gold-500/45 sm:hidden"
+      />
       {children}
       <DialogPrimitive.Close
         aria-label="Cerrar"
