@@ -1,0 +1,88 @@
+// Fecha y hora: 2026-12-19 15:46:00-04:00
+export const siteConfig = {
+  name: 'Oliva Luxury Massage',
+  shortName: 'Oliva Spa',
+  tagline: 'Relax • Renew • Revive',
+  heroTitle: 'Bienestar y Relajación de Lujo',
+  heroSubtitle:
+    'Descubre un santuario dedicado a renovar tu cuerpo y calmar tu mente con terapias exclusivas diseñadas para tu plenitud integral.',
+  scheduleLabel: 'ABIERTO DIARIAMENTE',
+  scheduleHours: '9:00 AM - 8:30 PM',
+  appointmentOnlyLabel: 'SOLO CON CITA',
+  appointmentOnlySub: 'Por favor agenda tu cita',
+  paymentMethodsLabel: 'EFECTIVO • ZELLE',
+  phones: {
+    primary: '704-309-5428',
+    primaryRaw: '17043095428',
+    secondary: '984-833-7782',
+    secondaryRaw: '19848337782',
+  },
+  social: {
+    tiktokHandle: '@olivalux',
+    tiktokUrl: 'https://www.tiktok.com/@olivalux',
+    instagramHandle: 'oliva_luxury_masaje',
+    instagramUrl: 'https://www.instagram.com/oliva_luxury_masaje',
+    facebookName: 'Karolina Mairena',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Karolina%20Mairena',
+  },
+  inclusions: [
+    {
+      id: 'aromaterapia',
+      title: 'AROMATERAPIA',
+      subtitle: 'Aceites esenciales',
+      icon: '/assets/icons/aromaterapia.webp',
+    },
+    {
+      id: 'toallas',
+      title: 'TOALLAS CALIENTES',
+      subtitle: 'Calor reconfortante',
+      icon: '/assets/icons/toallas-calientes.webp',
+    },
+    {
+      id: 'piedras',
+      title: 'PIEDRAS CALIENTES',
+      subtitle: 'Terapia de calor profundo',
+      icon: '/assets/icons/piedras-calientes.webp',
+    },
+    {
+      id: 'compresas',
+      title: 'COMPRESAS HERBALES',
+      subtitle: 'Alivio natural',
+      icon: '/assets/icons/compresas-herbales.webp',
+    },
+    {
+      id: 'atencion',
+      title: 'ATENCIÓN PERSONALIZADA',
+      subtitle: 'Hecho para ti',
+      icon: '/assets/icons/atencion-personalizada.webp',
+    },
+  ],
+  about: {
+    eyebrow: 'Quiénes Somos',
+    title: 'Manos Expertas Dedicadas a tu Bienestar',
+    body: 'En Oliva Luxury Massage combinamos técnicas terapéuticas avanzadas con un trato cálido y personalizado. Nuestro equipo de terapeutas certificadas se dedica a restaurar tu equilibrio y ofrecerte un espacio de paz absoluta.',
+    extended:
+      'Cada sesión comienza con una breve conversación para adaptar la presión, la temperatura de las piedras y la mezcla aromática a lo que tu cuerpo necesita ese día. Trabajamos únicamente con cita previa para dedicarte un ambiente íntimo, higiénico y sereno de principio a fin.',
+    image: '/assets/images/quienes-somos.webp',
+    highlights: [
+      'Terapeutas certificadas con enfoque terapéutico y sensorial',
+      'Ambientes privados, higiénicos y aromatizados con esencias naturales',
+      'Atención puntual solo con cita de 9:00 AM a 8:30 PM',
+      'Pagos sencillos mediante Efectivo o Zelle',
+    ],
+  },
+  timeSlots: [
+    '09:00',
+    '10:00',
+    '11:00',
+    '11:30',
+    '12:30',
+    '13:30',
+    '15:00',
+    '16:00',
+    '17:00',
+    '18:00',
+    '19:00',
+    '19:30',
+  ],
+} as const;
