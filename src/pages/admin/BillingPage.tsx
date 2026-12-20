@@ -192,9 +192,10 @@ export default function BillingPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="doc-phone">WhatsApp</Label>
+                <Label htmlFor="doc-phone">WhatsApp (con código de país, ej. +1704...)</Label>
                 <Input
                   id="doc-phone"
+                  placeholder="+17043095428"
                   value={clientPhone}
                   onChange={(e) => setClientPhone(e.target.value)}
                 />

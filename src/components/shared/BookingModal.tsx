@@ -16,7 +16,15 @@ import { Input, Label, Textarea } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { siteConfig } from '@/config/site';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
-import { cn, formatCurrency, formatDisplayDate, formatDisplayTime, getLocalTodayISO } from '@/lib/utils';
+import {
+  cn,
+  COUNTRY_CODES,
+  formatCurrency,
+  formatDisplayDate,
+  formatDisplayTime,
+  formatPhoneWithCountryCode,
+  getLocalTodayISO,
+} from '@/lib/utils';
 import { appointmentsService } from '@/services/appointments.service';
 import { useAdminStore } from '@/store/useAdminStore';
 import { useBookingStore } from '@/store/useBookingStore';
@@ -30,7 +38,8 @@ const bookingSchema = z.object({
   appointment_date: z.string().min(8, 'Elige una fecha válida.'),
   appointment_time: z.string().min(4, 'Elige un horario.'),
   client_name: z.string().min(2, 'Ingresa tu nombre completo.'),
-  client_phone: z.string().min(7, 'Ingresa un número de teléfono válido.'),
+  country_code: z.string().min(2, 'Código de país requerido.'),
+  client_phone: z.string().min(7, 'Ingresa tu número local sin el código de país (mín. 7 dígitos).'),
   client_email: z.string().email('Correo inválido.').optional().or(z.literal('')),
   notes: z.string().max(300, 'Máximo 300 caracteres.').optional(),
 });
@@ -56,6 +65,7 @@ export function BookingModal() {
       appointment_date: getLocalTodayISO(),
       appointment_time: '11:00',
       client_name: '',
+      country_code: '+1',
       client_phone: '',
       client_email: '',
       notes: '',
@@ -80,6 +90,7 @@ export function BookingModal() {
         appointment_date: getLocalTodayISO(),
         appointment_time: '11:00',
         client_name: '',
+        country_code: '+1',
         client_phone: '',
         client_email: '',
         notes: '',
@@ -96,6 +107,7 @@ export function BookingModal() {
     if (!activeService || !activeDuration) return;
     setSubmitting(true);
     try {
+      const fullPhone = formatPhoneWithCountryCode(values.country_code, values.client_phone);
       const created = await appointmentsService.create({
         service_id: activeService.id,
         service_title: activeService.title,
@@ -104,7 +116,7 @@ export function BookingModal() {
         appointment_date: values.appointment_date,
         appointment_time: values.appointment_time,
         client_name: values.client_name,
-        client_phone: values.client_phone,
+        client_phone: fullPhone,
         client_email: values.client_email,
         notes: values.notes,
       });
@@ -289,19 +301,45 @@ export function BookingModal() {
                   ) : null}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="booking-phone">WhatsApp / Teléfono</Label>
-                  <Input
-                    id="booking-phone"
-                    type="tel"
-                    placeholder="704-000-0000"
-                    {...form.register('client_phone')}
-                  />
+                  <Label htmlFor="booking-phone">WhatsApp / Teléfono (con código de país)</Label>
+                  <div className="flex gap-1.5">
+                    <select
+                      aria-label="Código de país"
+                      {...form.register('country_code')}
+                      className="h-11 w-[108px] shrink-0 rounded-lg border border-gold-500/45 bg-white px-2 text-xs font-semibold text-olive-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+                    >
+                      {COUNTRY_CODES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                    <Input
+                      id="booking-phone"
+                      type="tel"
+                      placeholder="7043095428"
+                      {...form.register('client_phone')}
+                    />
+                  </div>
+                  <p className="text-[11px] text-olive-600">
+                    Recomendamos guardar tus datos completos y código de país para confirmar por WhatsApp.
+                  </p>
                   {form.formState.errors.client_phone ? (
                     <p className="text-xs text-destructive">
                       {form.formState.errors.client_phone.message}
                     </p>
                   ) : null}
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="booking-email">Correo electrónico (recomendado para recordatorios)</Label>
+                <Input
+                  id="booking-email"
+                  type="email"
+                  placeholder="tu@correo.com"
+                  {...form.register('client_email')}
+                />
               </div>
 
               <div className="space-y-1.5">

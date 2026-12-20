@@ -74,6 +74,27 @@ export function buildWhatsAppUrl(message: string, phoneOverride?: string): strin
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
+export const COUNTRY_CODES = [
+  { code: '+1', label: 'US / CA (+1)' },
+  { code: '+58', label: 'VE (+58)' },
+  { code: '+57', label: 'CO (+57)' },
+  { code: '+52', label: 'MX (+52)' },
+  { code: '+505', label: 'NI (+505)' },
+  { code: '+34', label: 'ES (+34)' },
+  { code: '+504', label: 'HN (+504)' },
+  { code: '+503', label: 'SV (+503)' },
+  { code: '+502', label: 'GT (+502)' },
+  { code: '+507', label: 'PA (+507)' },
+  { code: '+1809', label: 'DO (+1809)' },
+] as const;
+
+export function formatPhoneWithCountryCode(countryCode: string, localNumber: string): string {
+  const cleanCode = countryCode.replace(/[^\d+]/g, '');
+  const prefix = cleanCode.startsWith('+') ? cleanCode : `+${cleanCode}`;
+  const digits = localNumber.replace(/\D/g, '');
+  return `${prefix}${digits}`;
+}
+
 export function generateId(prefix = 'id'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();

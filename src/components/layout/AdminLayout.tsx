@@ -118,15 +118,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="hidden md:flex items-center gap-2.5">
-            {!isSupabaseConfigured ? (
-              <Badge variant="outline" className="text-[11px] bg-gold-50 text-gold-700">
-                Modo Demo Local
-              </Badge>
-            ) : (
-              <Badge variant="confirmed" className="text-[11px]">
-                Supabase Conectado
-              </Badge>
-            )}
+            <Badge variant={isSupabaseConfigured ? 'confirmed' : 'cancelled'} className="text-[11px]">
+              {isSupabaseConfigured ? 'Supabase Conectado' : 'Sin configurar'}
+            </Badge>
           </div>
 
           <div className="flex items-center gap-2.5">

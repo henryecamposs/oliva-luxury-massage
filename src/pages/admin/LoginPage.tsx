@@ -1,4 +1,4 @@
-// Fecha y hora: 2026-12-19 16:04:00-04:00
+// Fecha y hora: 2026-12-19 22:25:00-04:00
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -8,8 +8,6 @@ import { ArrowLeft, Loader2, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '@/components/seo/SeoHead';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { isSupabaseConfigured } from '@/config/env';
 import { useAuthStore } from '@/store/useAuthStore';
 
 const loginSchema = z.object({
@@ -21,7 +19,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { signIn, enterDemoMode, loading } = useAuthStore();
+  const { signIn, loading } = useAuthStore();
   const [authError, setAuthError] = useState<string | null>(null);
 
   const form = useForm<LoginValues>({
@@ -37,12 +35,6 @@ export default function LoginPage() {
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
     }
-  };
-
-  const handleDemo = async () => {
-    setAuthError(null);
-    await enterDemoMode();
-    navigate('/admin', { replace: true });
   };
 
   return (
@@ -66,25 +58,12 @@ export default function LoginPage() {
               Panel de Administración
             </h1>
             <p className="text-xs text-olive-600">
-              Solo personal autorizado de Oliva Luxury Massage
+              Acceso exclusivo para administradores autorizados
             </p>
           </div>
         </div>
 
         <div className="luxury-card p-6 space-y-5">
-          {!isSupabaseConfigured ? (
-            <div className="rounded-xl border border-gold-500/50 bg-gold-50 p-3.5 text-xs text-olive-900 space-y-1">
-              <div className="flex items-center gap-2 font-semibold">
-                <Badge variant="admin">Modo Demo</Badge>
-                <span>Supabase aún no está configurado en .env</span>
-              </div>
-              <p className="text-olive-600">
-                Puedes explorar y probar todo el panel con datos locales persistidos en tu
-                navegador.
-              </p>
-            </div>
-          ) : null}
-
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="admin-email">Correo electrónico</Label>
@@ -92,7 +71,7 @@ export default function LoginPage() {
                 id="admin-email"
                 type="email"
                 autoComplete="email"
-                placeholder="admin@olivaluxurymassage.com"
+                placeholder="Mairenaana13@gmail.com"
                 {...form.register('email')}
               />
               {form.formState.errors.email ? (
@@ -120,18 +99,6 @@ export default function LoginPage() {
               Iniciar Sesión
             </Button>
           </form>
-
-          {!isSupabaseConfigured ? (
-            <Button
-              type="button"
-              variant="olive"
-              className="w-full"
-              disabled={loading}
-              onClick={() => void handleDemo()}
-            >
-              Entrar al Panel (Modo Demo Local)
-            </Button>
-          ) : null}
         </div>
 
         <div className="text-center">

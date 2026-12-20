@@ -1,104 +1,81 @@
-// Fecha y hora: 2026-12-19 15:48:00-04:00
-import { isSupabaseConfigured } from '@/config/env';
-import { loadDemoDb, saveDemoDb } from '@/lib/demoStore';
+// Fecha y hora: 2026-12-19 22:22:00-04:00
 import { supabase } from '@/lib/supabase';
-import { generateId, slugify } from '@/lib/utils';
+import { slugify } from '@/lib/utils';
 import type { BlogPost } from '@/types/domain';
 
 export type UpsertBlogPostInput = Omit<BlogPost, 'id' | 'created_at'> & { id?: string };
 
+function requireClient() {
+  if (!supabase) {
+    throw new Error('Supabase no está configurado.');
+  }
+  return supabase;
+}
+
 export const blogService = {
   async listPublished(): Promise<BlogPost[]> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('is_published', true)
-        .order('published_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    }
-    return loadDemoDb()
-      .blogPosts.filter((p) => p.is_published)
-      .sort((a, b) => (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at));
+    const client = requireClient();
+    const { data, error } = await client
+      .from('blog_posts')
+      .select('*')
+      .eq('is_published', true)
+      .order('published_at', { ascending: false });
+    if (error) throw error;
+    return data ?? [];
   },
 
   async listAll(): Promise<BlogPost[]> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    }
-    return [...loadDemoDb().blogPosts].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const client = requireClient();
+    const { data, error } = await client
+      .from('blog_posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data ?? [];
   },
 
   async getBySlug(slug: string): Promise<BlogPost | null> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('slug', slug)
-        .eq('is_published', true)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    }
-    return loadDemoDb().blogPosts.find((p) => p.slug === slug && p.is_published) ?? null;
+    const client = requireClient();
+    const { data, error } = await client
+      .from('blog_posts')
+      .select('*')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
   },
 
   async upsert(input: UpsertBlogPostInput): Promise<BlogPost> {
-    const slug = input.slug?.trim() || slugify(input.title);
-    const published_at = input.is_published ? input.published_at || new Date().toISOString() : null;
-    if (isSupabaseConfigured && supabase) {
-      const { id, ...rest } = input;
-      const payload = { ...rest, slug, published_at };
-      const { data, error } = id
-        ? await supabase.from('blog_posts').update(payload).eq('id', id).select().single()
-        : await supabase.from('blog_posts').insert(payload).select().single();
-      if (error) throw error;
-      return data;
-    }
-
-    const db = loadDemoDb();
-    const idx = input.id ? db.blogPosts.findIndex((p) => p.id === input.id) : -1;
-    const saved: BlogPost = {
-      ...input,
-      id: input.id ?? generateId('post'),
-      slug,
-      published_at,
-      created_at: idx >= 0 ? db.blogPosts[idx].created_at : new Date().toISOString(),
+    const client = requireClient();
+    const { id, ...rest } = input;
+    const payload = {
+      ...rest,
+      slug: input.slug?.trim() || slugify(input.title),
+      published_at: input.is_published ? input.published_at || new Date().toISOString() : null,
     };
-    if (idx >= 0) db.blogPosts[idx] = saved;
-    else db.blogPosts.unshift(saved);
-    saveDemoDb(db);
-    return saved;
+    const { data, error } = id
+      ? await client.from('blog_posts').update(payload).eq('id', id).select().single()
+      : await client.from('blog_posts').insert(payload).select().single();
+    if (error) throw error;
+    return data;
   },
 
   async remove(id: string): Promise<void> {
-    if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.from('blog_posts').delete().eq('id', id);
-      if (error) throw error;
-      return;
-    }
-    const db = loadDemoDb();
-    db.blogPosts = db.blogPosts.filter((p) => p.id !== id);
-    saveDemoDb(db);
+    const client = requireClient();
+    const { error } = await client.from('blog_posts').delete().eq('id', id);
+    if (error) throw error;
   },
 
-  async uploadCover(blob: Blob, fileName: string, fallbackDataUrl: string): Promise<string> {
-    if (isSupabaseConfigured && supabase) {
-      const path = `covers/${fileName}`;
-      const { error } = await supabase.storage.from('blog-images').upload(path, blob, {
-        contentType: 'image/webp',
-        upsert: true,
-      });
-      if (error) throw error;
-      const { data } = supabase.storage.from('blog-images').getPublicUrl(path);
-      return data.publicUrl;
-    }
-    return fallbackDataUrl;
+  async uploadCover(blob: Blob, fileName: string, _fallbackDataUrl: string): Promise<string> {
+    const client = requireClient();
+    const path = `covers/${fileName}`;
+    const { error } = await client.storage.from('blog-images').upload(path, blob, {
+      contentType: 'image/webp',
+      upsert: true,
+    });
+    if (error) throw error;
+    const { data } = client.storage.from('blog-images').getPublicUrl(path);
+    return data.publicUrl;
   },
 };

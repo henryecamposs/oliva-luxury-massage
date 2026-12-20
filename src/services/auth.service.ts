@@ -1,80 +1,43 @@
-// Fecha y hora: 2026-12-19 15:48:00-04:00
-import { isSupabaseConfigured } from '@/config/env';
+// Fecha y hora: 2026-12-19 22:22:00-04:00
 import { supabase } from '@/lib/supabase';
-
-const DEMO_AUTH_KEY = 'oliva-luxury-demo-admin-session';
 
 export interface AuthUser {
   id: string;
   email: string;
-  isDemo: boolean;
+}
+
+function requireClient() {
+  if (!supabase) {
+    throw new Error('Supabase no está configurado. Verifica VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY.');
+  }
+  return supabase;
 }
 
 export const authService = {
   async getCurrentUser(): Promise<AuthUser | null> {
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) return null;
-      return {
-        id: data.user.id,
-        email: data.user.email ?? 'admin@olivaluxurymassage.com',
-        isDemo: false,
-      };
-    }
-
-    if (typeof window !== 'undefined' && window.localStorage.getItem(DEMO_AUTH_KEY) === 'true') {
-      return {
-        id: 'demo-admin',
-        email: 'karolina@olivaluxurymassage.com',
-        isDemo: true,
-      };
-    }
-    return null;
-  },
-
-  async signIn(email: string, password: string): Promise<AuthUser> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error || !data.user) {
-        throw new Error(error?.message || 'Credenciales inválidas. Verifica tu correo y contraseña.');
-      }
-      return {
-        id: data.user.id,
-        email: data.user.email ?? email,
-        isDemo: false,
-      };
-    }
-
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(DEMO_AUTH_KEY, 'true');
-    }
+    const client = requireClient();
+    const { data } = await client.auth.getUser();
+    if (!data.user) return null;
     return {
-      id: 'demo-admin',
-      email: email || 'karolina@olivaluxurymassage.com',
-      isDemo: true,
+      id: data.user.id,
+      email: data.user.email ?? '',
     };
   },
 
-  async enterDemoMode(): Promise<AuthUser> {
-    if (isSupabaseConfigured) {
-      throw new Error('Supabase está activo. Inicia sesión con tu cuenta administradora.');
-    }
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(DEMO_AUTH_KEY, 'true');
+  async signIn(email: string, password: string): Promise<AuthUser> {
+    const client = requireClient();
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error || !data.user) {
+      throw new Error(error?.message || 'Credenciales inválidas. Verifica tu correo y contraseña.');
     }
     return {
-      id: 'demo-admin',
-      email: 'karolina@olivaluxurymassage.com',
-      isDemo: true,
+      id: data.user.id,
+      email: data.user.email ?? email,
     };
   },
 
   async signOut(): Promise<void> {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
-    }
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(DEMO_AUTH_KEY);
-    }
+    if (!supabase) return;
+    await supabase.auth.signOut();
   },
 };
