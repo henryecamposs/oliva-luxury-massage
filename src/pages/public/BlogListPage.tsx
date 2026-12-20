@@ -7,9 +7,11 @@ import { SectionHeading } from '@/components/shared/OliveOrnament';
 import { Skeleton } from '@/components/ui/primitives';
 import { useBlog } from '@/hooks/useBlog';
 import { formatDisplayDate } from '@/lib/utils';
+import { useTranslation } from '@/store/useLanguageStore';
 
 export default function BlogListPage() {
   const { posts, loading } = useBlog();
+  const { language, t } = useTranslation();
 
   return (
     <PublicLayout>
@@ -65,18 +67,18 @@ export default function BlogListPage() {
                       ) : null}
                       <h2 className="font-serif text-xl font-semibold leading-snug text-olive-900">
                         <Link to={`/blog/${post.slug}`} className="hover:text-gold-700 transition-colors">
-                          {post.title}
+                          {language === 'en' && post.title_en ? post.title_en : post.title}
                         </Link>
                       </h2>
                       <p className="text-sm leading-relaxed text-olive-600 line-clamp-3">
-                        {post.excerpt}
+                        {language === 'en' && post.excerpt_en ? post.excerpt_en : post.excerpt}
                       </p>
                     </div>
                     <Link
                       to={`/blog/${post.slug}`}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 hover:underline"
                     >
-                      Leer artículo <ArrowRight className="h-4 w-4" />
+                      {t.sections.readArticle} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 </article>

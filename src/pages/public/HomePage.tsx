@@ -28,6 +28,7 @@ import { useServices } from '@/hooks/useServices';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { subscribersService } from '@/services/subscribers.service';
 import { testimonialsService } from '@/services/testimonials.service';
+import { useTranslation } from '@/store/useLanguageStore';
 import type { FaqItem, Testimonial } from '@/types/domain';
 
 const subscribeSchema = z.object({
@@ -41,6 +42,7 @@ export default function HomePage() {
   const { posts } = useBlog();
   const { getGeneralUrl } = useWhatsApp();
   const { toast } = useToast();
+  const { language, t } = useTranslation();
 
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
@@ -181,7 +183,7 @@ export default function HomePage() {
             <h1 className="sr-only">{siteConfig.heroTitle}</h1>
             <Button asChild size="lg" className="w-full h-12 rounded-xl text-[15.5px] font-semibold">
               <a href={getGeneralUrl()} target="_blank" rel="noopener noreferrer">
-                Agendar por WhatsApp
+                {t.hero.ctaPrimary}
                 <WhatsAppGlyph className="h-5 w-5" />
               </a>
             </Button>
@@ -206,17 +208,17 @@ export default function HomePage() {
                 {siteConfig.tagline}
               </p>
               <h1 className="font-serif text-[40px] lg:text-[48px] font-semibold leading-[1.09] tracking-[-0.015em] text-olive-900">
-                Bienestar y Relajación
+                {t.hero.titleLine1}
                 <br />
-                de Lujo
+                {t.hero.titleLine2}
               </h1>
               <p className="max-w-[44ch] text-[15.5px] leading-relaxed text-olive-900/85">
-                {siteConfig.heroSubtitle}
+                {t.hero.subtitle}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button asChild size="default" className="h-11 rounded-lg px-5">
                   <a href={getGeneralUrl()} target="_blank" rel="noopener noreferrer">
-                    Agendar por WhatsApp
+                    {t.hero.ctaPrimary}
                     <WhatsAppGlyph className="h-4 w-4" />
                   </a>
                 </Button>
@@ -229,7 +231,7 @@ export default function HomePage() {
                     document.querySelector('#masajes')?.scrollIntoView({ behavior: 'smooth' })
                   }
                 >
-                  Ver Masajes de Firma
+                  {t.hero.ctaSecondary}
                 </Button>
               </div>
             </div>
@@ -244,7 +246,7 @@ export default function HomePage() {
           ================================================================= */}
       <section id="masajes" className="container py-6 md:py-10">
         <div className="mx-auto max-w-5xl space-y-5 md:space-y-6">
-          <SectionHeading title="Masajes de Firma" />
+          <SectionHeading title={t.sections.signatureMassages} />
 
           {loadingServices && displayServices.length === 0 ? (
             <div className="space-y-4">
@@ -267,30 +269,33 @@ export default function HomePage() {
           ================================================================= */}
       <section className="container py-6 md:py-8">
         <div className="mx-auto max-w-5xl space-y-5">
-          <HairlineHeading title="Incluido en la mayoría de los tratamientos" />
+          <HairlineHeading title={t.sections.includedTitle} />
 
           <div className="grid grid-cols-5 gap-1 sm:gap-5 text-center">
-            {siteConfig.inclusions.map((item) => (
-              <div key={item.id} className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
-                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-white/95 md:bg-transparent border border-gold-500/35 md:border-none shadow-sm md:shadow-none p-1.5 md:p-0">
-                  <img
-                    src={item.icon}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    width={58}
-                    height={58}
-                    className="h-9 w-9 sm:h-14 sm:w-14 object-contain"
-                  />
+            {siteConfig.inclusions.map((item) => {
+              const inc = t.inclusions[item.id as keyof typeof t.inclusions];
+              return (
+                <div key={item.id} className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
+                  <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-white/95 md:bg-transparent border border-gold-500/35 md:border-none shadow-sm md:shadow-none p-1.5 md:p-0">
+                    <img
+                      src={item.icon}
+                      alt={inc.title}
+                      loading="lazy"
+                      decoding="async"
+                      width={58}
+                      height={58}
+                      className="h-9 w-9 sm:h-14 sm:w-14 object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0 px-0.5 space-y-0.5">
+                    <p className="text-[9.5px] sm:text-[12px] font-semibold md:font-bold leading-[1.2] text-olive-900 capitalize md:uppercase tracking-tight md:tracking-[0.02em] break-words">
+                      {inc.title.toLowerCase()}
+                    </p>
+                    <p className="hidden md:block text-[11.5px] text-olive-600">{inc.subtitle}</p>
+                  </div>
                 </div>
-                <div className="min-w-0 px-0.5 space-y-0.5">
-                  <p className="text-[9.5px] sm:text-[12px] font-semibold md:font-bold leading-[1.2] text-olive-900 capitalize md:uppercase tracking-tight md:tracking-[0.02em] break-words">
-                    {item.title.toLowerCase()}
-                  </p>
-                  <p className="hidden md:block text-[11.5px] text-olive-600">{item.subtitle}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -316,19 +321,19 @@ export default function HomePage() {
 
           <div className="md:col-span-6 space-y-3.5">
             <p className="text-xs font-semibold tracking-[0.06em] text-gold-700">
-              {siteConfig.about.eyebrow}
+              {t.sections.aboutEyebrow}
             </p>
             <h2 className="font-serif text-2xl sm:text-[30px] font-semibold leading-tight text-olive-900">
-              {siteConfig.about.title}
+              {t.sections.aboutTitle}
             </h2>
-            <p className="text-[14.5px] leading-relaxed text-olive-600">{siteConfig.about.body}</p>
+            <p className="text-[14.5px] leading-relaxed text-olive-600">{t.sections.aboutBody}</p>
             <div className="pt-1.5">
               <Button
                 type="button"
                 className="h-10 rounded-lg px-5 text-[13.5px]"
                 onClick={() => setAboutOpen(true)}
               >
-                Conócenos Más <ArrowRight className="h-4 w-4" />
+                {t.sections.aboutCta} <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -404,7 +409,7 @@ export default function HomePage() {
           <article className="luxury-card flex flex-col justify-between p-5 sm:p-6">
             <div>
               <h2 className="font-serif text-xl font-semibold text-olive-900">
-                Consejos para Tu Bienestar
+                {t.sections.blogTipsTitle}
               </h2>
               <div className="mt-2 divide-y divide-gold-500/30">
                 {highlightPosts.map((post) => (
@@ -413,7 +418,7 @@ export default function HomePage() {
                     to={`/blog/${post.slug}`}
                     className="flex items-center justify-between gap-3 py-3 text-[14px] font-medium text-olive-900 transition-colors hover:text-gold-700"
                   >
-                    <span>{post.title}</span>
+                    <span>{language === 'en' && post.title_en ? post.title_en : post.title}</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gold-600" />
                   </Link>
                 ))}
@@ -424,7 +429,7 @@ export default function HomePage() {
                 to="/blog"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-700 hover:underline"
               >
-                Ver todos los artículos <ArrowRight className="h-3.5 w-3.5" />
+                {t.sections.seeAllArticles} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </article>

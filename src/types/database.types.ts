@@ -1,4 +1,4 @@
-// Fecha y hora: 2026-12-19 16:08:00-04:00
+// Fecha y hora: 2026-12-19 23:22:00-04:00
 import type {
   AppointmentStatus,
   BillingPaymentMethod,
@@ -13,8 +13,11 @@ type ServiceRow = {
   id: string;
   slug: string;
   title: string;
+  title_en: string | null;
   category: string;
+  category_en: string | null;
   description: string;
+  description_en: string | null;
   image_url: string;
   icon_name: string;
   durations: ServiceDuration[];
@@ -54,6 +57,8 @@ type QuoteInvoiceRow = {
   total: number;
   payment_method: BillingPaymentMethod;
   status: DocumentStatus;
+  notes: string | null;
+  valid_until: string | null;
   created_at: string;
 };
 
@@ -61,8 +66,11 @@ type BlogPostRow = {
   id: string;
   slug: string;
   title: string;
+  title_en: string | null;
   excerpt: string;
+  excerpt_en: string | null;
   content_md: string;
+  content_md_en: string | null;
   cover_image_url: string | null;
   seo_title: string | null;
   seo_description: string | null;
@@ -95,12 +103,43 @@ type SubscriberRow = {
   created_at: string;
 };
 
+type BusinessSettingsRow = {
+  id: number;
+  business_name: string;
+  tagline: string;
+  schedule_label: string;
+  schedule_hours: string;
+  appointment_only_label: string;
+  appointment_only_sub: string;
+  payment_methods_label: string;
+  phone_primary: string;
+  phone_primary_raw: string;
+  phone_secondary: string;
+  phone_secondary_raw: string;
+  whatsapp_number: string;
+  email: string;
+  address: string;
+  tiktok_handle: string;
+  tiktok_url: string;
+  instagram_handle: string;
+  instagram_url: string;
+  facebook_name: string;
+  facebook_url: string;
+  delete_pin: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
       services: {
         Row: ServiceRow;
-        Insert: Omit<ServiceRow, 'id' | 'created_at'> & { id?: string; created_at?: string };
+        Insert: Partial<Omit<ServiceRow, 'slug' | 'title' | 'description' | 'image_url'>> & {
+          slug: string;
+          title: string;
+          description: string;
+          image_url: string;
+        };
         Update: Partial<Omit<ServiceRow, 'id'>>;
         Relationships: [];
       };
@@ -112,13 +151,28 @@ export type Database = {
       };
       quotes_invoices: {
         Row: QuoteInvoiceRow;
-        Insert: Omit<QuoteInvoiceRow, 'id' | 'created_at'> & { id?: string; created_at?: string };
+        Insert: Partial<Omit<QuoteInvoiceRow, 'doc_number' | 'doc_type' | 'client_name' | 'items' | 'subtotal' | 'discount' | 'total' | 'payment_method' | 'status'>> & {
+          doc_number: string;
+          doc_type: DocumentType;
+          client_name: string;
+          items: InvoiceItem[];
+          subtotal: number;
+          discount: number;
+          total: number;
+          payment_method: BillingPaymentMethod;
+          status: DocumentStatus;
+        };
         Update: Partial<Omit<QuoteInvoiceRow, 'id'>>;
         Relationships: [];
       };
       blog_posts: {
         Row: BlogPostRow;
-        Insert: Omit<BlogPostRow, 'id' | 'created_at'> & { id?: string; created_at?: string };
+        Insert: Partial<Omit<BlogPostRow, 'slug' | 'title' | 'excerpt' | 'content_md'>> & {
+          slug: string;
+          title: string;
+          excerpt: string;
+          content_md: string;
+        };
         Update: Partial<Omit<BlogPostRow, 'id'>>;
         Relationships: [];
       };
@@ -140,12 +194,22 @@ export type Database = {
         Update: Partial<Omit<SubscriberRow, 'id'>>;
         Relationships: [];
       };
+      business_settings: {
+        Row: BusinessSettingsRow;
+        Insert: Partial<BusinessSettingsRow> & { id: number };
+        Update: Partial<Omit<BusinessSettingsRow, 'id'>>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
       is_oliva_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      next_doc_number: {
+        Args: { p_doc_type: string };
+        Returns: string;
       };
     };
     Enums: { [_ in never]: never };

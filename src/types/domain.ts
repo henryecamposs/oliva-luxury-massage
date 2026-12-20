@@ -1,4 +1,4 @@
-// Fecha y hora: 2026-12-19 15:46:00-04:00
+// Fecha y hora: 2026-12-19 23:22:00-04:00
 export interface ServiceDuration {
   minutes: number;
   price: number;
@@ -20,8 +20,11 @@ export interface Service {
   id: string;
   slug: string;
   title: string;
+  title_en?: string | null;
   category: string;
+  category_en?: string | null;
   description: string;
+  description_en?: string | null;
   image_url: string;
   icon_name: string;
   durations: ServiceDuration[];
@@ -67,6 +70,8 @@ export interface QuoteInvoice {
   total: number;
   payment_method: BillingPaymentMethod;
   status: DocumentStatus;
+  notes?: string | null;
+  valid_until?: string | null;
   created_at: string;
 }
 
@@ -74,8 +79,11 @@ export interface BlogPost {
   id: string;
   slug: string;
   title: string;
+  title_en?: string | null;
   excerpt: string;
+  excerpt_en?: string | null;
   content_md: string;
+  content_md_en?: string | null;
   cover_image_url: string | null;
   seo_title: string | null;
   seo_description: string | null;
@@ -106,6 +114,32 @@ export interface Subscriber {
   email: string;
   name: string | null;
   created_at: string;
+}
+
+export interface BusinessSettings {
+  id: number;
+  business_name: string;
+  tagline: string;
+  schedule_label: string;
+  schedule_hours: string;
+  appointment_only_label: string;
+  appointment_only_sub: string;
+  payment_methods_label: string;
+  phone_primary: string;
+  phone_primary_raw: string;
+  phone_secondary: string;
+  phone_secondary_raw: string;
+  whatsapp_number: string;
+  email: string;
+  address: string;
+  tiktok_handle: string;
+  tiktok_url: string;
+  instagram_handle: string;
+  instagram_url: string;
+  facebook_name: string;
+  facebook_url: string;
+  delete_pin: string;
+  updated_at?: string;
 }
 
 export interface NewAppointmentInput {

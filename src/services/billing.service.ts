@@ -1,4 +1,4 @@
-// Fecha y hora: 2026-12-19 22:22:00-04:00
+// Fecha y hora: 2026-12-19 23:24:00-04:00
 import { supabase } from '@/lib/supabase';
 import { createDocNumber } from '@/lib/utils';
 import type {
@@ -18,6 +18,8 @@ export interface CreateBillingDocInput {
   discount: number;
   payment_method: BillingPaymentMethod;
   status: DocumentStatus;
+  notes?: string;
+  valid_until?: string | null;
 }
 
 function requireClient() {
@@ -25,6 +27,15 @@ function requireClient() {
     throw new Error('Supabase no está configurado.');
   }
   return supabase;
+}
+
+async function generateSequentialDocNumber(docType: DocumentType): Promise<string> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('next_doc_number', { p_doc_type: docType });
+  if (!error && typeof data === 'string' && data.length > 0) {
+    return data;
+  }
+  return createDocNumber(docType);
 }
 
 export const billingService = {
@@ -43,9 +54,10 @@ export const billingService = {
     const subtotal = input.items.reduce((acc, item) => acc + item.qty * item.unit_price, 0);
     const discount = Math.max(0, Math.min(input.discount, subtotal));
     const total = Math.max(0, subtotal - discount);
+    const doc_number = await generateSequentialDocNumber(input.doc_type);
 
     const payload = {
-      doc_number: createDocNumber(input.doc_type),
+      doc_number,
       doc_type: input.doc_type,
       appointment_id: input.appointment_id ?? null,
       client_name: input.client_name.trim(),
@@ -56,6 +68,8 @@ export const billingService = {
       total,
       payment_method: input.payment_method,
       status: input.status,
+      notes: input.notes?.trim() || null,
+      valid_until: input.valid_until || null,
     };
 
     const { data, error } = await client

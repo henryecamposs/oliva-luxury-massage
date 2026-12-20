@@ -16,15 +16,17 @@ import {
 } from 'lucide-react';
 import { Dialog, SheetContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { siteConfig } from '@/config/site';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { cn } from '@/lib/utils';
 import { BookingModal } from '@/components/shared/BookingModal';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { FooterBotanical, WhatsAppGlyph } from '@/components/shared/OliveOrnament';
 import { TikTokQrCode } from '@/components/shared/TikTokQrCode';
 import { WhatsAppFloat } from '@/components/shared/WhatsAppFloat';
 import { useBookingStore } from '@/store/useBookingStore';
+import { useTranslation } from '@/store/useLanguageStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 
 const NAV_LINKS = [
   { label: 'Inicio', to: '/', hash: '' },
@@ -42,6 +44,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const { getGeneralUrl } = useWhatsApp();
   const { openBooking } = useBookingStore();
   const { canInstall, promptInstall } = usePWAInstall();
+  const { t } = useTranslation();
+  const business = useSettingsStore((s) => s.settings);
+
+  const navItems = [
+    { label: t.nav.home, to: '/', hash: '' },
+    { label: t.nav.services, to: '/masajes', hash: '#masajes' },
+    { label: t.nav.about, to: '/', hash: '#quienes-somos' },
+    { label: t.nav.testimonials, to: '/', hash: '#testimonios' },
+    { label: t.nav.blog, to: '/blog', hash: '' },
+    { label: t.nav.faq, to: '/', hash: '#preguntas' },
+  ];
 
   const handleAnchorNav = (to: string, hash: string) => {
     setMenuOpen(false);
@@ -74,41 +87,44 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <Menu className="h-6 w-6 stroke-[1.75]" />
           </button>
 
-          <Link to="/" className="flex items-center justify-center" aria-label={siteConfig.name}>
+          <Link to="/" className="flex items-center justify-center" aria-label={business.business_name}>
             <img
               src="/assets/logo-oliva.webp"
-              alt="Oliva Luxury Massage"
+              alt={business.business_name}
               width={148}
               height={48}
               className="h-11 w-auto object-contain"
             />
           </Link>
 
-          <a
-            href={getGeneralUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Escribir por WhatsApp"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-olive-900 hover:bg-cream"
-          >
-            <WhatsAppGlyph className="h-6 w-6" />
-          </a>
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher compact />
+            <a
+              href={getGeneralUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.nav.bookWhatsApp}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-olive-900 hover:bg-cream"
+            >
+              <WhatsAppGlyph className="h-5 w-5" />
+            </a>
+          </div>
         </div>
 
         {/* Vista Escritorio */}
-        <div className="container hidden h-[76px] items-center justify-between gap-6 md:flex">
-          <Link to="/" className="shrink-0" aria-label={siteConfig.name}>
+        <div className="container hidden h-[76px] items-center justify-between gap-4 md:flex">
+          <Link to="/" className="shrink-0" aria-label={business.business_name}>
             <img
               src="/assets/logo-oliva.webp"
-              alt="Oliva Luxury Massage"
+              alt={business.business_name}
               width={176}
               height={58}
               className="h-14 w-auto object-contain"
             />
           </Link>
 
-          <nav aria-label="Navegación principal" className="flex items-center gap-6 lg:gap-7">
-            {NAV_LINKS.map((item) => {
+          <nav aria-label="Navegación principal" className="flex items-center gap-5 lg:gap-6">
+            {navItems.map((item) => {
               const isActive =
                 !item.hash &&
                 (item.to === '/'
@@ -128,9 +144,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </button>
               );
             })}
+            <LanguageSwitcher />
             <Button asChild size="default" className="rounded-lg px-5 text-[13.5px] shadow-none">
               <a href={getGeneralUrl()} target="_blank" rel="noopener noreferrer">
-                Agendar por WhatsApp
+                {t.nav.bookWhatsApp}
                 <WhatsAppGlyph className="h-4 w-4" />
               </a>
             </Button>
@@ -208,18 +225,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <Clock className="mt-0.5 h-6 w-6 shrink-0 text-gold-300 stroke-[1.6]" />
                 <div>
                   <p className="text-xs font-semibold tracking-[0.08em] uppercase text-ivory">
-                    {siteConfig.scheduleLabel}
+                    {business.schedule_label}
                   </p>
-                  <p className="text-xs text-ivory/80 tabular-nums">{siteConfig.scheduleHours}</p>
+                  <p className="text-xs text-ivory/80 tabular-nums">{business.schedule_hours}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <CalendarCheck className="mt-0.5 h-6 w-6 shrink-0 text-gold-300 stroke-[1.6]" />
                 <div>
                   <p className="text-xs font-semibold tracking-[0.08em] uppercase text-ivory">
-                    {siteConfig.appointmentOnlyLabel}
+                    {business.appointment_only_label}
                   </p>
-                  <p className="text-xs text-ivory/80">{siteConfig.appointmentOnlySub}</p>
+                  <p className="text-xs text-ivory/80">{business.appointment_only_sub}</p>
                 </div>
               </div>
             </div>
@@ -228,13 +245,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <div className="flex items-center justify-start gap-4 md:justify-center md:border-r md:border-gold-300/25 md:px-6">
               <div className="text-left md:text-right leading-snug">
                 <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-gold-200">
-                  Escanea para
+                  {t.footer.scanTiktokLine1}
                   <br />
-                  visitar
+                  {t.footer.scanTiktokLine2}
                   <br />
-                  nuestro
+                  {t.footer.scanTiktokLine3}
                   <br />
-                  TikTok
+                  {t.footer.scanTiktokLine4}
                 </p>
               </div>
               <TikTokQrCode />
@@ -243,24 +260,24 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             {/* Columna Derecha: Pagos, Teléfonos y Redes */}
             <div className="space-y-2.5 md:pl-4">
               <p className="text-xs font-semibold tracking-[0.12em] uppercase text-gold-300">
-                {siteConfig.paymentMethodsLabel}
+                {business.payment_methods_label}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-ivory/90">
                 <a
-                  href={`tel:${siteConfig.phones.primaryRaw}`}
+                  href={`tel:${business.phone_primary_raw}`}
                   className="inline-flex items-center gap-2 hover:text-gold-200 transition-colors tabular-nums"
                 >
                   <Phone className="h-3.5 w-3.5 text-gold-300 shrink-0" />
-                  {siteConfig.phones.primary}
+                  {business.phone_primary}
                 </a>
                 <a
-                  href={siteConfig.social.instagramUrl}
+                  href={business.instagram_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-gold-200 transition-colors truncate"
                 >
                   <Instagram className="h-3.5 w-3.5 text-gold-300 shrink-0" />
-                  <span className="truncate">{siteConfig.social.instagramHandle}</span>
+                  <span className="truncate">{business.instagram_handle}</span>
                 </a>
                 <a
                   href={getGeneralUrl()}
@@ -269,34 +286,34 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   className="inline-flex items-center gap-2 hover:text-gold-200 transition-colors tabular-nums"
                 >
                   <WhatsAppGlyph className="h-3.5 w-3.5 text-gold-300 shrink-0" />
-                  {siteConfig.phones.secondary}
+                  {business.phone_secondary}
                 </a>
                 <a
-                  href={siteConfig.social.facebookUrl}
+                  href={business.facebook_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-gold-200 transition-colors truncate"
                 >
                   <Facebook className="h-3.5 w-3.5 text-gold-300 shrink-0" />
-                  <span className="truncate">{siteConfig.social.facebookName}</span>
+                  <span className="truncate">{business.facebook_name}</span>
                 </a>
                 <a
-                  href={siteConfig.social.tiktokUrl}
+                  href={business.tiktok_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-gold-200 transition-colors"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-gold-300 shrink-0" />
-                  {siteConfig.social.tiktokHandle}
+                  {business.tiktok_handle}
                 </a>
               </div>
             </div>
           </div>
 
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 border-t border-gold-300/20 pt-4 text-[11px] text-ivory/75">
-            <span>© 2026 {siteConfig.name}. Todos los derechos reservados.</span>
+            <span>© 2026 {business.business_name}. {t.footer.rights}</span>
             <Link to="/admin" className="text-gold-200/80 hover:text-gold-200 underline-offset-4 hover:underline">
-              Acceso Admin
+              {t.footer.adminAccess}
             </Link>
           </div>
         </div>
@@ -312,27 +329,27 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       >
         <div className="grid grid-cols-5 h-16">
           {[
-            { label: 'Inicio', icon: Home, active: location.pathname === '/', onClick: () => navigate('/') },
+            { label: t.nav.home, icon: Home, active: location.pathname === '/', onClick: () => navigate('/') },
             {
-              label: 'Masajes',
+              label: t.nav.services,
               icon: Sparkles,
               active: location.pathname.startsWith('/masajes'),
               onClick: () => navigate('/masajes'),
             },
             {
-              label: 'Citas',
+              label: t.nav.appointments,
               icon: CalendarCheck,
               active: false,
               onClick: () => openBooking(),
             },
             {
-              label: 'Blog',
+              label: t.nav.blog,
               icon: BookOpen,
               active: location.pathname.startsWith('/blog'),
               onClick: () => navigate('/blog'),
             },
             {
-              label: 'Contacto',
+              label: t.nav.contact,
               icon: Phone,
               active: false,
               onClick: () => document.querySelector('#contacto')?.scrollIntoView({ behavior: 'smooth' }),

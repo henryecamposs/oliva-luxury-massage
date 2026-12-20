@@ -3,6 +3,7 @@ import { ArrowRight, Leaf } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { useBookingStore } from '@/store/useBookingStore';
+import { useTranslation } from '@/store/useLanguageStore';
 import type { Service } from '@/types/domain';
 
 function BadgeGlyph({ iconName }: { iconName: string }) {
@@ -22,6 +23,10 @@ function BadgeGlyph({ iconName }: { iconName: string }) {
 
 export function ServiceCard({ service }: { service: Service }) {
   const { openBooking } = useBookingStore();
+  const { language, t } = useTranslation();
+  const displayTitle = language === 'en' && service.title_en ? service.title_en : service.title;
+  const displayDesc =
+    language === 'en' && service.description_en ? service.description_en : service.description;
 
   return (
     <article className="luxury-card group relative transition-all duration-200 hover:border-gold-500 hover:shadow-luxury-hover">
@@ -30,7 +35,7 @@ export function ServiceCard({ service }: { service: Service }) {
         <div className="relative h-[86px] w-[86px] shrink-0">
           <img
             src={service.image_url}
-            alt={service.title}
+            alt={displayTitle}
             decoding="async"
             width={86}
             height={86}
@@ -41,7 +46,7 @@ export function ServiceCard({ service }: { service: Service }) {
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-serif text-[16px] font-semibold uppercase leading-snug tracking-wide text-olive-900">
-              {service.title}
+              {displayTitle}
             </h3>
             <img
               src="/assets/icons/oliva-loto.webp"
@@ -62,7 +67,7 @@ export function ServiceCard({ service }: { service: Service }) {
               className="h-8 rounded-md px-3.5 text-xs font-semibold"
               onClick={() => openBooking(service, 0)}
             >
-              Reservar <ArrowRight className="h-3.5 w-3.5" />
+              {t.service.reserve} <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
@@ -73,7 +78,7 @@ export function ServiceCard({ service }: { service: Service }) {
         <div className="relative h-[92px] w-[92px] shrink-0">
           <img
             src={service.image_url}
-            alt={service.title}
+            alt={displayTitle}
             decoding="async"
             width={92}
             height={92}
@@ -89,10 +94,10 @@ export function ServiceCard({ service }: { service: Service }) {
 
         <div className="min-w-0 flex-1 pl-2">
           <h3 className="font-sans text-[17px] font-bold uppercase tracking-[0.04em] text-olive-900">
-            {service.title}
+            {displayTitle}
           </h3>
           <p className="mt-1 max-w-[54ch] text-[13.5px] leading-relaxed text-olive-600">
-            {service.description}
+            {displayDesc}
           </p>
         </div>
 
@@ -117,7 +122,7 @@ export function ServiceCard({ service }: { service: Service }) {
             className="h-10 min-w-[104px] rounded-md px-5 text-[14px] font-semibold"
             onClick={() => openBooking(service, 0)}
           >
-            Agendar
+            {t.service.book}
           </Button>
         </div>
       </div>

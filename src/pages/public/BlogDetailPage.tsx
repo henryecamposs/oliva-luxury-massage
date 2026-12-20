@@ -11,6 +11,7 @@ import { env } from '@/config/env';
 import { siteConfig } from '@/config/site';
 import { blogService } from '@/services/blog.service';
 import { useBookingStore } from '@/store/useBookingStore';
+import { useTranslation } from '@/store/useLanguageStore';
 import { formatDisplayDate } from '@/lib/utils';
 import type { BlogPost } from '@/types/domain';
 
@@ -19,6 +20,7 @@ export default function BlogDetailPage() {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const { openBooking } = useBookingStore();
+  const { language, t } = useTranslation();
 
   useEffect(() => {
     let active = true;
@@ -97,7 +99,7 @@ export default function BlogDetailPage() {
           to="/blog"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> Volver a Consejos de Bienestar
+          <ArrowLeft className="h-4 w-4" /> {t.sections.backToBlog}
         </Link>
 
         <header className="space-y-3">
@@ -107,33 +109,35 @@ export default function BlogDetailPage() {
             </p>
           ) : null}
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-olive-900">
-            {post.title}
+            {language === 'en' && post.title_en ? post.title_en : post.title}
           </h1>
-          <p className="text-base text-olive-600 leading-relaxed">{post.excerpt}</p>
+          <p className="text-base text-olive-600 leading-relaxed">
+            {language === 'en' && post.excerpt_en ? post.excerpt_en : post.excerpt}
+          </p>
         </header>
 
         {post.cover_image_url ? (
           <div className="overflow-hidden rounded-xl border border-gold-500/40 aspect-video shadow-luxury">
             <img
               src={post.cover_image_url}
-              alt={post.title}
+              alt={language === 'en' && post.title_en ? post.title_en : post.title}
               className="h-full w-full object-cover"
             />
           </div>
         ) : null}
 
         <div className="luxury-card p-6 sm:p-8">
-          <MarkdownContent content={post.content_md} />
+          <MarkdownContent
+            content={language === 'en' && post.content_md_en ? post.content_md_en : post.content_md}
+          />
         </div>
 
         <div className="luxury-card flex flex-col sm:flex-row items-center justify-between gap-4 bg-cream p-6">
           <div className="space-y-1 text-center sm:text-left">
-            <p className="font-serif text-xl font-semibold text-olive-900">
-              ¿Listo para vivir tu momento de calma?
-            </p>
-            <p className="text-sm text-olive-600">Atención personalizada solo con cita previa.</p>
+            <p className="font-serif text-xl font-semibold text-olive-900">{t.blogCta.title}</p>
+            <p className="text-sm text-olive-600">{t.blogCta.subtitle}</p>
           </div>
-          <Button onClick={() => openBooking()}>Agendar mi Cita</Button>
+          <Button onClick={() => openBooking()}>{t.blogCta.button}</Button>
         </div>
       </article>
     </PublicLayout>

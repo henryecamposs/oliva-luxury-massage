@@ -13,6 +13,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { isSupabaseConfigured } from '@/config/env';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -123,7 +124,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </Badge>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
             <Badge variant="admin" className="px-3 py-1 text-xs">
               Admin
             </Badge>
