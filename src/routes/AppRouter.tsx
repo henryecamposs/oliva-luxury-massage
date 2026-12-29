@@ -1,9 +1,10 @@
 // Fecha y hora: 2026-12-19 16:04:00-04:00
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import HomePage from '@/pages/public/HomePage';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { analyticsService } from '@/services/analytics.service';
 
 // Code splitting: el cliente público nunca descarga el código del panel administrativo
 const ServicesPage = lazy(() => import('@/pages/public/ServicesPage'));
@@ -17,7 +18,18 @@ const AgendaPage = lazy(() => import('@/pages/admin/AgendaPage'));
 const ServicesAdminPage = lazy(() => import('@/pages/admin/ServicesAdminPage'));
 const BillingPage = lazy(() => import('@/pages/admin/BillingPage'));
 const BlogAdminPage = lazy(() => import('@/pages/admin/BlogAdminPage'));
+const TestimonialsAdminPage = lazy(() => import('@/pages/admin/TestimonialsAdminPage'));
+const AnalyticsAdminPage = lazy(() => import('@/pages/admin/AnalyticsAdminPage'));
+const SubscribersAdminPage = lazy(() => import('@/pages/admin/SubscribersAdminPage'));
 const SettingsPage = lazy(() => import('@/pages/admin/SettingsPage'));
+
+function PageTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    void analyticsService.trackVisit(location.pathname);
+  }, [location.pathname]);
+  return null;
+}
 
 function PageLoader() {
   return (
@@ -30,6 +42,7 @@ function PageLoader() {
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <PageTracker />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -75,6 +88,30 @@ export function AppRouter() {
             element={
               <ProtectedRoute>
                 <BlogAdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/testimonios"
+            element={
+              <ProtectedRoute>
+                <TestimonialsAdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/analitica"
+            element={
+              <ProtectedRoute>
+                <AnalyticsAdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/suscriptores"
+            element={
+              <ProtectedRoute>
+                <SubscribersAdminPage />
               </ProtectedRoute>
             }
           />

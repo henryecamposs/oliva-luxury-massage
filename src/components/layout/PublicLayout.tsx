@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   Clock,
   Download,
+  Heart,
   Home,
   Instagram,
   Menu,
@@ -24,6 +25,8 @@ import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { FooterBotanical, WhatsAppGlyph } from '@/components/shared/OliveOrnament';
 import { TikTokQrCode } from '@/components/shared/TikTokQrCode';
 import { WhatsAppFloat } from '@/components/shared/WhatsAppFloat';
+import { useToast } from '@/components/ui/toast';
+import { analyticsService, getLocalFavorite } from '@/services/analytics.service';
 import { useBookingStore } from '@/store/useBookingStore';
 import { useTranslation } from '@/store/useLanguageStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -39,7 +42,23 @@ const NAV_LINKS = [
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(() => getLocalFavorite());
+  const { toast } = useToast();
   const location = useLocation();
+
+  const handleToggleFavorite = async () => {
+    const next = !isFavorite;
+    setIsFavorite(next);
+    try {
+      await analyticsService.toggleFavorite(next);
+      toast({
+        kind: 'success',
+        title: next ? '¡Agregado a favoritos!' : 'Quitado de favoritos',
+      });
+    } catch {
+      // Mantiene estado local si falla red
+    }
+  };
   const navigate = useNavigate();
   const { getGeneralUrl } = useWhatsApp();
   const { openBooking } = useBookingStore();
@@ -98,6 +117,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => void handleToggleFavorite()}
+              aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+              title={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-olive-900 hover:bg-cream cursor-pointer"
+            >
+              <Heart className={cn('h-5 w-5 transition-colors', isFavorite ? 'fill-rose-500 text-rose-500' : 'text-olive-900')} />
+            </button>
             <LanguageSwitcher compact />
             <a
               href={getGeneralUrl()}
@@ -144,6 +172,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => void handleToggleFavorite()}
+              aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+              title={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gold-500/30 bg-white/70 text-olive-900 hover:bg-cream transition-colors cursor-pointer"
+            >
+              <Heart className={cn('h-4 w-4 transition-colors', isFavorite ? 'fill-rose-500 text-rose-500' : 'text-olive-900')} />
+            </button>
             <LanguageSwitcher />
             <Button asChild size="default" className="rounded-lg px-5 text-[13.5px] shadow-none">
               <a href={getGeneralUrl()} target="_blank" rel="noopener noreferrer">

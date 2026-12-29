@@ -63,7 +63,7 @@ export const siteConfig = {
     body: 'En Oliva Luxury Massage combinamos técnicas terapéuticas avanzadas con un trato cálido y personalizado. Nuestro equipo de terapeutas certificadas se dedica a restaurar tu equilibrio y ofrecerte un espacio de paz absoluta.',
     extended:
       'Cada sesión comienza con una breve conversación para adaptar la presión, la temperatura de las piedras y la mezcla aromática a lo que tu cuerpo necesita ese día. Trabajamos únicamente con cita previa para dedicarte un ambiente íntimo, higiénico y sereno de principio a fin.',
-    image: '/assets/images/quienes-somos.webp',
+    image: '/images/quienes-somos.jpg',
     highlights: [
       'Terapeutas certificadas con enfoque terapéutico y sensorial',
       'Ambientes privados, higiénicos y aromatizados con esencias naturales',

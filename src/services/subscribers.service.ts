@@ -20,20 +20,17 @@ export const subscribersService = {
     return { items: data ?? [], totalCount: count ?? (data?.length ?? 0) };
   },
 
-  async subscribe(email: string, name?: string): Promise<Subscriber> {
+  async subscribe(email: string, name?: string): Promise<void> {
     const client = requireClient();
     const cleanEmail = email.trim().toLowerCase();
-    const { data, error } = await client
+    const { error } = await client
       .from('subscribers')
-      .insert({ email: cleanEmail, name: name?.trim() || null })
-      .select()
-      .single();
+      .insert({ email: cleanEmail, name: name?.trim() || null });
     if (error) {
       if (error.code === '23505') {
         throw new Error('Este correo ya está suscrito a nuestras novedades.');
       }
       throw error;
     }
-    return data;
   },
 };

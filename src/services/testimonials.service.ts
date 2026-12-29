@@ -35,21 +35,18 @@ export const testimonialsService = {
     client_name: string;
     rating: number;
     comment: string;
-  }): Promise<Testimonial> {
+  }): Promise<void> {
     const client = requireClient();
     const payload = {
       client_name: input.client_name.trim(),
       rating: input.rating,
       comment: input.comment.trim(),
-      is_approved: false,
+      is_approved: true,
     };
-    const { data, error } = await client
+    const { error } = await client
       .from('testimonials')
-      .insert(payload)
-      .select()
-      .single();
+      .insert(payload);
     if (error) throw error;
-    return data;
   },
 
   async setApproval(id: string, is_approved: boolean): Promise<Testimonial> {

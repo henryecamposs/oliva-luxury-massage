@@ -133,19 +133,19 @@ export default function HomePage() {
     },
     ...(faqs.length > 0
       ? [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: faqs.map((f) => ({
-              '@type': 'Question',
-              name: f.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: f.answer,
-              },
-            })),
-          },
-        ]
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.answer,
+            },
+          })),
+        },
+      ]
       : []),
   ];
 
@@ -349,7 +349,7 @@ export default function HomePage() {
           <article className="luxury-card flex flex-col justify-between p-5 sm:p-6">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-serif text-xl font-semibold text-olive-900">Testimonios</h2>
+                <h2 className="font-serif text-xl font-semibold text-olive-900">{t.sections.testimonialsTitle}</h2>
                 <div className="flex items-center gap-0.5" aria-label="Calificación 5 estrellas">
                   {Array.from({ length: currentReview?.rating ?? 5 }).map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-gold-500 text-gold-500" />
@@ -367,7 +367,7 @@ export default function HomePage() {
                   </footer>
                 </blockquote>
               ) : (
-                <p className="text-sm text-olive-600">Próximamente reseñas de nuestros clientes.</p>
+                <p className="text-sm text-olive-600">{t.sections.testimonialsEmpty}</p>
               )}
             </div>
 
@@ -377,7 +377,7 @@ export default function HomePage() {
                 onClick={() => setReviewOpen(true)}
                 className="text-xs font-semibold text-gold-700 hover:underline cursor-pointer"
               >
-                Escribir una reseña
+                {t.sections.writeReview}
               </button>
 
               {testimonials.length > 1 ? (
@@ -475,13 +475,13 @@ export default function HomePage() {
               htmlFor="newsletter-email"
               className="font-serif text-[17px] sm:text-[18px] font-semibold text-olive-900 whitespace-nowrap text-center sm:text-left"
             >
-              Suscríbete a Novedades y Promociones
+              {t.sections.newsletterLabel}
             </label>
             <div className="flex flex-1 max-w-md flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
               <Input
                 id="newsletter-email"
                 type="email"
-                placeholder="Tu correo electrónico"
+                placeholder={t.sections.newsletterPlaceholder}
                 aria-invalid={Boolean(subForm.formState.errors.email)}
                 className="h-10 bg-white border-gold-500/45"
                 {...subForm.register('email')}
@@ -491,7 +491,7 @@ export default function HomePage() {
                 disabled={subscribing}
                 className="h-10 shrink-0 rounded-lg px-5 text-[13.5px]"
               >
-                {subscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Suscribirse'}
+                {subscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : t.sections.newsletterButton}
               </Button>
             </div>
           </form>
@@ -504,7 +504,16 @@ export default function HomePage() {
       </section>
 
       <AboutModal open={aboutOpen} onOpenChange={setAboutOpen} />
-      <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} />
+      <ReviewModal
+        open={reviewOpen}
+        onOpenChange={setReviewOpen}
+        onSubmitted={() => {
+          void testimonialsService.listApproved().then((data) => {
+            setTestimonials(data);
+            setReviewIdx(0);
+          });
+        }}
+      />
     </PublicLayout>
   );
 }

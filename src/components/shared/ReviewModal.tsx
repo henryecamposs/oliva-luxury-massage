@@ -27,9 +27,11 @@ type ReviewValues = z.infer<typeof reviewSchema>;
 export function ReviewModal({
   open,
   onOpenChange,
+  onSubmitted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSubmitted?: () => void;
 }) {
   const [rating, setRating] = useState(5);
   const [submitting, setSubmitting] = useState(false);
@@ -51,10 +53,11 @@ export function ReviewModal({
       toast({
         kind: 'success',
         title: '¡Gracias por tu reseña!',
-        description: 'La publicaremos en el sitio en cuanto sea aprobada por nuestro equipo.',
+        description: 'Tu reseña ya está publicada en nuestro sitio.',
       });
       form.reset();
       setRating(5);
+      onSubmitted?.();
       onOpenChange(false);
     } catch (err) {
       toast({

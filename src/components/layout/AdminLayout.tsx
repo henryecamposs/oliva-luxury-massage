@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BarChart3,
   Bell,
   BookOpen,
   CalendarDays,
@@ -10,7 +11,9 @@ import {
   Home,
   List,
   LogOut,
+  Mail,
   Settings,
+  Star,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
@@ -30,6 +33,9 @@ const BOTTOM_NAV = [
 
 const SIDEBAR_NAV = [
   ...BOTTOM_NAV.slice(0, 4),
+  { label: 'Analítica', to: '/admin/analitica', icon: BarChart3, exact: false },
+  { label: 'Suscriptores', to: '/admin/suscriptores', icon: Mail, exact: false },
+  { label: 'Testimonios', to: '/admin/testimonios', icon: Star, exact: false },
   { label: 'Blog y Reseñas', to: '/admin/blog', icon: BookOpen, exact: false },
   BOTTOM_NAV[4],
 ];
